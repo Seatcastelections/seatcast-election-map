@@ -606,15 +606,19 @@ function applyMapView(){
     // Hard rule: national county view is gray only. In a state detail view,
     // only the selected state's county boundaries are drawn, in black.
     if(selectedStateFips){
-      map.setPaintProperty("county-outline","line-color","#000000");
+      const stateBorderColor=document.getElementById("stateCountyBorderColor")?.value||"#000000";
+      const stateBorderOpacity=(Number(document.getElementById("stateCountyBorderOpacity")?.value??100))/100;
+      map.setPaintProperty("county-outline","line-color",stateBorderColor);
       map.setPaintProperty("county-outline","line-opacity",
-        ["case",["==",["get","stateFips"],selectedStateFips],1,0]);
+        ["case",["==",["get","stateFips"],selectedStateFips],stateBorderOpacity,0]);
       map.setPaintProperty("county-outline","line-width",
         ["case",["==",["get","stateFips"],selectedStateFips],
           ["interpolate",["linear"],["zoom"],3,1.6,6,2.3,9,3.0],0]);
     }else{
-      map.setPaintProperty("county-outline","line-color","#94a3b8");
-      map.setPaintProperty("county-outline","line-opacity",0.45);
+      const nationalBorderColor=document.getElementById("nationalCountyBorderColor")?.value||"#94a3b8";
+      const nationalBorderOpacity=(Number(document.getElementById("nationalCountyBorderOpacity")?.value??45))/100;
+      map.setPaintProperty("county-outline","line-color",nationalBorderColor);
+      map.setPaintProperty("county-outline","line-opacity",nationalBorderOpacity);
       map.setPaintProperty("county-outline","line-width",
         ["interpolate",["linear"],["zoom"],3,0.08,6,0.12,9,0.18]);
     }
@@ -639,6 +643,49 @@ function applyMapView(){
 
   document.getElementById("fullViewButton").classList.toggle("active",mapView==="full");
 
+}
+
+function initializeCountyBorderControls(){
+  const controls=[
+    ["nationalCountyBorderColor","#94a3b8"],
+    ["stateCountyBorderColor","#000000"],
+    ["nationalCountyBorderOpacity","45"],
+    ["stateCountyBorderOpacity","100"]
+  ];
+  controls.forEach(([id,defaultValue])=>{
+    const input=document.getElementById(id);
+    if(!input) return;
+    try{
+      const saved=localStorage.getItem("seatcast_"+id);
+      if(saved!==null) input.value=saved;
+    }catch{}
+    const update=()=>{
+      try{localStorage.setItem("seatcast_"+id,input.value);}catch{}
+      if(id.endsWith("Opacity")){
+        const output=document.getElementById(id+"Value");
+        if(output) output.textContent=input.value+"%";
+      }
+      applyMapView();
+    };
+    input.addEventListener("input",update);
+    input.addEventListener("change",update);
+    if(id.endsWith("Opacity")){
+      const output=document.getElementById(id+"Value");
+      if(output) output.textContent=input.value+"%";
+    }
+  });
+  document.getElementById("resetCountyBorderSettings")?.addEventListener("click",()=>{
+    controls.forEach(([id,defaultValue])=>{
+      const input=document.getElementById(id);
+      if(input) input.value=defaultValue;
+      try{localStorage.removeItem("seatcast_"+id);}catch{}
+      if(id.endsWith("Opacity")){
+        const output=document.getElementById(id+"Value");
+        if(output) output.textContent=defaultValue+"%";
+      }
+    });
+    applyMapView();
+  });
 }
 
 function setMapView(view){
@@ -2906,6 +2953,7 @@ map.on("load",async()=>{
   try{
 
     updateResultsLegend();
+    initializeCountyBorderControls();
     const lower48Camera=map.cameraForBounds(LOWER48_BOUNDS,{padding:35});
     if(lower48Camera&&Number.isFinite(lower48Camera.zoom)) LOWER48_MIN_ZOOM=lower48Camera.zoom;
     map.setMinZoom(LOWER48_MIN_ZOOM);
