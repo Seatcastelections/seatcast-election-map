@@ -78,6 +78,29 @@
       <select id="settingsMapView"><option value="state" selected>State View</option><option value="full">Full County View</option></select>
       <div class="table-note">Choose state overview or show county boundaries across the map.</div>
     </div>
+    <div class="settings-control settings-color-section">
+      <label>County Border Colors</label>
+      <div class="border-color-row">
+        <label for="nationalCountyBorderColor">National county view</label>
+        <input type="color" id="nationalCountyBorderColor" value="#94a3b8" aria-label="National county border color">
+      </div>
+      <div class="border-color-row">
+        <label for="stateCountyBorderColor">Selected state view</label>
+        <input type="color" id="stateCountyBorderColor" value="#000000" aria-label="Selected state county border color">
+      </div>
+      <div class="border-color-row">
+        <label for="nationalCountyBorderOpacity">National border strength</label>
+        <input type="range" id="nationalCountyBorderOpacity" min="0" max="100" value="45">
+        <span id="nationalCountyBorderOpacityValue">45%</span>
+      </div>
+      <div class="border-color-row">
+        <label for="stateCountyBorderOpacity">State border strength</label>
+        <input type="range" id="stateCountyBorderOpacity" min="0" max="100" value="100">
+        <span id="stateCountyBorderOpacityValue">100%</span>
+      </div>
+      <button id="resetCountyBorderSettings" class="mini-btn" type="button">Reset Border Colors</button>
+      <div class="table-note">These settings change county boundary lines only. Your choices are saved in this browser.</div>
+    </div>
     <div class="settings-control">
       <label for="settingsOutline">County outlines</label>
       <select id="settingsOutline">
@@ -571,7 +594,7 @@
 
 
 
-<script src="app.js?v=20261124-1"></script>
+<script src="app.js?v=20261130-border-controls"></script>
 
 </body>
 
