@@ -6,7 +6,9 @@ const years=[2000,2004,2008,2012,2016,2020,2024];
 // Colors use hex codes (examples: "#94a3b8" gray, "#000000" black).
 // Opacity ranges from 0 (invisible) to 1 (fully opaque).
 const COUNTY_BORDER_STYLE = {
-  national: { color: "#94a3b8", opacity: 0.45, width: [0.08, 0.12, 0.18] },
+  // Full US map: subtle black county lines.
+  national: { color: "#000000", opacity: 0.25, width: [0.08, 0.12, 0.18] },
+  // State detail: crisp, fully opaque black county lines.
   selectedState: { color: "#000000", opacity: 1, width: [1.6, 2.3, 3.0] }
 };
 
@@ -612,8 +614,8 @@ function applyMapView(){
       :0.92);
   }
   if(map.getLayer("county-outline")){
-    // Hard rule: national county view is gray only. In a state detail view,
-    // only the selected state's county boundaries are drawn, in black.
+    // Full map uses soft black county borders. State detail uses hard black
+    // borders for the selected state only.
     if(selectedStateFips){
       const stateBorderColor=COUNTY_BORDER_STYLE.selectedState.color;
       const stateBorderOpacity=COUNTY_BORDER_STYLE.selectedState.opacity;
@@ -787,6 +789,10 @@ function resetToBigMap(){
 
   stateFilter.value="";
 
+  // Clear any county hover outline left behind while exploring a state.
+  if(map.getLayer("hover-outline")) map.setFilter("hover-outline",["==","mapFips",""]);
+  lastOutlinedCountyFips="";
+  hoveredCountyFips="";
   applyMapView();
 
   setSelectedCountyHighlight("");
@@ -802,6 +808,8 @@ function resetToBigMap(){
   ["state-fill","county-fill","county-outline","streak-outline","hover-outline","selected-outline"].forEach(id=>{if(map.getLayer(id))map.setFilter(id,lowerFilter);});
   applyStreakMapHighlight();
 
+  // Reapply the national soft-black style after the camera transition as well.
+  map.once("moveend",applyMapView);
   map.fitBounds(LOWER48_BOUNDS,{padding:35,duration:850});
 
   updateResetButtonVisibility();
