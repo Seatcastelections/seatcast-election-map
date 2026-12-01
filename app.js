@@ -7,9 +7,11 @@ const years=[2000,2004,2008,2012,2016,2020,2024];
 // Opacity ranges from 0 (invisible) to 1 (fully opaque).
 const COUNTY_BORDER_STYLE = {
   // Full US map: subtle black county lines.
-  national: { color: "#000000", opacity: 0.25, width: [0.08, 0.12, 0.18] },
-  // State detail: crisp, fully opaque black county lines.
-  selectedState: { color: "#000000", opacity: 1, width: [1.6, 2.3, 3.0] }
+  national: { color: "#000000", opacity: 0.28, width: [0.08, 0.12, 0.18] },
+  // State detail: crisp black lines, without excessive thickness.
+  selectedState: { color: "#000000", opacity: 1, width: [0.55, 0.8, 1.1] },
+  // Hover is visible but deliberately softer than the county boundaries.
+  hover: { color: "#000000", opacity: 0.48, width: [0.45, 0.6, 0.75] }
 };
 
 const NATIONAL_WINNER={2000:"R",2004:"R",2008:"D",2012:"D",2016:"R",2020:"D",2024:"R"};
@@ -610,7 +612,7 @@ function applyMapView(){
   // While focused on one state, keep surrounding counties visible but subdued.
   if(map.getLayer("county-fill")){
     map.setPaintProperty("county-fill","fill-opacity",selectedStateFips
-      ?["case",["==",["get","stateFips"],selectedStateFips],0.96,0.20]
+      ?["case",["==",["to-string",["get","stateFips"]],selectedStateFips],0.96,0.20]
       :0.92);
   }
   if(map.getLayer("county-outline")){
@@ -621,9 +623,9 @@ function applyMapView(){
       const stateBorderOpacity=COUNTY_BORDER_STYLE.selectedState.opacity;
       map.setPaintProperty("county-outline","line-color",stateBorderColor);
       map.setPaintProperty("county-outline","line-opacity",
-        ["case",["==",["get","stateFips"],selectedStateFips],stateBorderOpacity,0]);
+        ["case",["==",["to-string",["get","stateFips"]],selectedStateFips],stateBorderOpacity,0]);
       map.setPaintProperty("county-outline","line-width",
-        ["case",["==",["get","stateFips"],selectedStateFips],
+        ["case",["==",["to-string",["get","stateFips"]],selectedStateFips],
           ["interpolate",["linear"],["zoom"],3,COUNTY_BORDER_STYLE.selectedState.width[0],6,COUNTY_BORDER_STYLE.selectedState.width[1],9,COUNTY_BORDER_STYLE.selectedState.width[2]],0]);
     }else{
       const nationalBorderColor=COUNTY_BORDER_STYLE.national.color;
@@ -659,6 +661,11 @@ function applyMapView(){
 function setMapView(view){
 
   mapView=view;
+
+  if(map.getLayer("hover-outline")) map.setFilter("hover-outline",["==","mapFips",""]);
+  lastOutlinedCountyFips="";
+  hoveredCountyFips="";
+  lastCountyHoverPoint=null;
 
   selectedStateFips="";
 
@@ -1767,6 +1774,11 @@ function zoomToState(stateFeature){
 
   const stateFips=String(stateFeature.id).padStart(2,"0");
 
+  if(map.getLayer("hover-outline")) map.setFilter("hover-outline",["==","mapFips",""]);
+  lastOutlinedCountyFips="";
+  hoveredCountyFips="";
+  lastCountyHoverPoint=null;
+
   selectedStateFips=stateFips;
 
   selectedCountyFips="";
@@ -1817,6 +1829,7 @@ function zoomToState(stateFeature){
 
     setSelectedCountyHighlight("");
 
+    map.once("moveend",applyMapView);
     map.fitBounds(bounds,{padding:45,maxZoom:8.5,duration:850});
 
     const stateName=stateFeature.properties?.name||"state";
@@ -3141,7 +3154,11 @@ map.on("load",async()=>{
 
       filter:["==","mapFips",""],
 
-      paint:{"line-color":"#101827","line-width":1.8}
+      paint:{
+        "line-color":COUNTY_BORDER_STYLE.hover.color,
+        "line-width":["interpolate",["linear"],["zoom"],3,COUNTY_BORDER_STYLE.hover.width[0],6,COUNTY_BORDER_STYLE.hover.width[1],9,COUNTY_BORDER_STYLE.hover.width[2]],
+        "line-opacity":COUNTY_BORDER_STYLE.hover.opacity
+      }
 
     });
 
