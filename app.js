@@ -183,11 +183,6 @@ let lastOutlinedCountyFips="";
 let hoveredCountyFips="";
 let lastCountyHoverPoint=null;
 
-// Layer-specific state clicks bubble to the general map click handler.
-// This flag prevents that same click from being processed a second time
-// after applyMapView hides the state-fill layer during the zoom.
-let stateLayerClickHandled=false;
-
 let playInterval=null;
 
 let isRestoringHash=false;
@@ -3249,16 +3244,7 @@ map.on("load",async()=>{
 
     map.on("mouseleave","state-fill",()=>{map.getCanvas().style.cursor="";hoverTooltip.style.display="none";});
 
-    map.on("click","state-fill",event=>{
 
-      // Mark this click before zoomToState changes layer visibility.
-      stateLayerClickHandled=true;
-
-      const sf=statesByFips[String(event.features[0].properties.stateFips).padStart(2,"0")];
-
-      if(sf) zoomToState(sf);
-
-    });
 
 
 
@@ -3410,17 +3396,17 @@ map.on("load",async()=>{
       lastCountyHoverPoint=null;
     });
 
-    // General map click handler.
-    // A click on a state is already handled by the state-fill layer handler above.
-    // Do not process that same click again here: doing so can mistake the newly
-    // starting state zoom for an outside click and reset the map to the national view.
+    // One click handler owns both state and county selection. This avoids
+    // a second listener processing the same click after the state layer hides.
     map.on("click",event=>{
 
-      // The state-fill handler runs first and may hide state-fill immediately.
-      // Use its flag rather than querying the now-hidden layer a second time.
-      if(stateLayerClickHandled){
-        stateLayerClickHandled=false;
-        return;
+      const stateFeatures=map.queryRenderedFeatures(event.point,{layers:["state-fill"]});
+      if(stateFeatures.length){
+        const sf=statesByFips[String(stateFeatures[0].properties.stateFips).padStart(2,"0")];
+        if(sf){
+          zoomToState(sf);
+          return;
+        }
       }
 
       if(mapView==="state"&&(!selectedStateFips||map.getZoom()<STATE_ZOOM_THRESHOLD)) return;
