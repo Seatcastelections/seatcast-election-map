@@ -183,6 +183,11 @@ let lastOutlinedCountyFips="";
 let hoveredCountyFips="";
 let lastCountyHoverPoint=null;
 
+// Layer-specific state clicks bubble to the general map click handler.
+// This flag prevents that same click from being processed a second time
+// after applyMapView hides the state-fill layer during the zoom.
+let stateLayerClickHandled=false;
+
 let playInterval=null;
 
 let isRestoringHash=false;
@@ -3246,6 +3251,9 @@ map.on("load",async()=>{
 
     map.on("click","state-fill",event=>{
 
+      // Mark this click before zoomToState changes layer visibility.
+      stateLayerClickHandled=true;
+
       const sf=statesByFips[String(event.features[0].properties.stateFips).padStart(2,"0")];
 
       if(sf) zoomToState(sf);
@@ -3408,8 +3416,12 @@ map.on("load",async()=>{
     // starting state zoom for an outside click and reset the map to the national view.
     map.on("click",event=>{
 
-      const clickedState=map.queryRenderedFeatures(event.point,{layers:["state-fill"]});
-      if(clickedState.length) return;
+      // The state-fill handler runs first and may hide state-fill immediately.
+      // Use its flag rather than querying the now-hidden layer a second time.
+      if(stateLayerClickHandled){
+        stateLayerClickHandled=false;
+        return;
+      }
 
       if(mapView==="state"&&(!selectedStateFips||map.getZoom()<STATE_ZOOM_THRESHOLD)) return;
 
