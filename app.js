@@ -3402,9 +3402,14 @@ map.on("load",async()=>{
       lastCountyHoverPoint=null;
     });
 
-    // Click handler
-
+    // General map click handler.
+    // A click on a state is already handled by the state-fill layer handler above.
+    // Do not process that same click again here: doing so can mistake the newly
+    // starting state zoom for an outside click and reset the map to the national view.
     map.on("click",event=>{
+
+      const clickedState=map.queryRenderedFeatures(event.point,{layers:["state-fill"]});
+      if(clickedState.length) return;
 
       if(mapView==="state"&&(!selectedStateFips||map.getZoom()<STATE_ZOOM_THRESHOLD)) return;
 
