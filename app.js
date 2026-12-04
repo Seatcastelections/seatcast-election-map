@@ -10,8 +10,8 @@ const COUNTY_BORDER_STYLE = {
   national: { color: "#000000", opacity: 0.28, width: [0.08, 0.12, 0.18] },
   // State detail: crisp black lines, without excessive thickness.
   selectedState: { color: "#000000", opacity: 1, width: [0.55, 0.8, 1.1] },
-  // Hover is visible but deliberately softer than the county boundaries.
-  hover: { color: "#000000", opacity: 0.48, width: [0.45, 0.6, 0.75] }
+  // Hover is only a faint cue; it must not visually overpower the county borders.
+  hover: { color: "#000000", opacity: 0.18, width: [0.22, 0.30, 0.40] }
 };
 
 const NATIONAL_WINNER={2000:"R",2004:"R",2008:"D",2012:"D",2016:"R",2020:"D",2024:"R"};
