@@ -1,17 +1,30 @@
 
 const years=[2000,2004,2008,2012,2016,2020,2024];
 
-// COUNTY BORDER STYLE SETTINGS
-// Edit these values in GitHub to change the county boundary appearance.
-// Colors use hex codes (examples: "#94a3b8" gray, "#000000" black).
-// Opacity ranges from 0 (invisible) to 1 (fully opaque).
+// ================================================================
+// ALL MAP COLORS — EDIT COLORS IN THIS SECTION ONLY
+// Change these hex values to update the map's color palette.
+// ================================================================
+const MAP_COLORS = {
+  background: "#e8edf3",
+  noData: "#d1d5db",
+  noDataLight: "#e5e7eb",
+  democrat: { deep: "#08306b", strong: "#084594", medium: "#1764a0", standard: "#2171b5", light: "#4f9acb", pale: "#a6cee3", legendLight: "#6baed6", veryPale: "#bdd7e7" },
+  republican: { deep: "#7f0000", strong: "#a50f15", medium: "#c51b29", standard: "#de2d26", light: "#e65b4f", pale: "#f4a582", legendLight: "#fb6a4a", veryPale: "#fcae91" },
+  turnout: { strongPositive: "#005a32", positive: "#238b45", lightPositive: "#74c476", neutral: "#d1d5db", negative: "#fec44f", strongNegative: "#d95f0e" },
+  shift: { strongDem: "#145a96", dem: "#5b9bd5", lightDem: "#b3d4f0", neutral: "#d1d5db", lightRep: "#f2b8b5", rep: "#e47770", strongRep: "#a91e27" },
+  countyBorder: "#000000",
+  hoverBorder: "#000000",
+  selectedCountyBorder: "#000000",
+  stateBorder: "#101827",
+  streakHighlight: "#f59e0b"
+};
+
+// Border opacity ranges from 0 (invisible) to 1 (fully opaque).
 const COUNTY_BORDER_STYLE = {
-  // Full US map: extremely faint black county lines.
-  national: { color: "#000000", opacity: 0.08, width: [0.03, 0.045, 0.06] },
-  // Zoomed into a state: solid, clearly visible black county lines.
-  selectedState: { color: "#000000", opacity: 1, width: [0.9, 1.2, 1.5] },
-  // Keep hover nearly invisible so it does not change the apparent border weight.
-  hover: { color: "#000000", opacity: 0.05, width: [0.12, 0.16, 0.20] }
+  national: { color: MAP_COLORS.countyBorder, opacity: 0.08, width: [0.03, 0.045, 0.06] },
+  selectedState: { color: MAP_COLORS.countyBorder, opacity: 1, width: [0.9, 1.2, 1.5] },
+  hover: { color: MAP_COLORS.hoverBorder, opacity: 0.05, width: [0.12, 0.16, 0.20] }
 };
 
 const NATIONAL_WINNER={2000:"R",2004:"R",2008:"D",2012:"D",2016:"R",2020:"D",2024:"R"};
@@ -132,7 +145,7 @@ const map=new maplibregl.Map({
 
     sources:{},
 
-    layers:[{id:"background",type:"background",paint:{"background-color":"#e8edf3"}}]
+    layers:[{id:"background",type:"background",paint:{"background-color":MAP_COLORS.background}}]
 
   },
 
@@ -229,23 +242,23 @@ function updateResultsLegend(){
 
   document.getElementById("resultsLegend").innerHTML=`
 
-    <div class="legend-range"><div class="swatch" style="background:#084594"></div>D+${s3}+</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.democrat.strong}"></div>D+${s3}+</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#2171b5"></div>D+${s2}–${s3}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.democrat.standard}"></div>D+${s2}–${s3}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#6baed6"></div>D+${s1}–${s2}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.democrat.legendLight}"></div>D+${s1}–${s2}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#bdd7e7"></div>D+0–${s1}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.democrat.veryPale}"></div>D+0–${s1}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#fcae91"></div>R+0–${s1}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.republican.veryPale}"></div>R+0–${s1}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#fb6a4a"></div>R+${s1}–${s2}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.republican.legendLight}"></div>R+${s1}–${s2}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#de2d26"></div>R+${s2}–${s3}</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.republican.standard}"></div>R+${s2}–${s3}</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#a50f15"></div>R+${s3}+</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.republican.strong}"></div>R+${s3}+</div>
 
-    <div class="legend-range"><div class="swatch" style="background:#d1d5db"></div>No data</div>
+    <div class="legend-range"><div class="swatch" style="background:${MAP_COLORS.noData}"></div>No data</div>
 
   `;
 
@@ -254,51 +267,33 @@ function updateResultsLegend(){
 
 
 function getResultsColor(margin,winner){
-
   if(margin===null||margin===undefined||Number.isNaN(margin)){
-
-    if(winner==="D") return "#2171b5";
-
-    if(winner==="R") return "#de2d26";
-
-    return "#d1d5db";
-
+    if(winner==="D") return MAP_COLORS.democrat.standard;
+    if(winner==="R") return MAP_COLORS.republican.standard;
+    return MAP_COLORS.noData;
   }
-
   const [c1,c2,c3]=getMarginCutoffs();
-
-  if(margin>c3) return "#08306b";
-  if(margin>c2) return "#1764a0";
-  if(margin>c1) return "#4f9acb";
-  if(margin>0) return "#a6cee3";
-  if(margin===0) return "#d1d5db";
-  if(margin>=-c1) return "#f4a582";
-  if(margin>=-c2) return "#e65b4f";
-  if(margin>=-c3) return "#c51b29";
-  return "#7f0000";
-
+  if(margin>c3) return MAP_COLORS.democrat.deep;
+  if(margin>c2) return MAP_COLORS.democrat.medium;
+  if(margin>c1) return MAP_COLORS.democrat.light;
+  if(margin>0) return MAP_COLORS.democrat.pale;
+  if(margin===0) return MAP_COLORS.noData;
+  if(margin>=-c1) return MAP_COLORS.republican.pale;
+  if(margin>=-c2) return MAP_COLORS.republican.light;
+  if(margin>=-c3) return MAP_COLORS.republican.medium;
+  return MAP_COLORS.republican.deep;
 }
-
 
 
 function getTurnoutColor(pct){
-
-  if(pct===null||pct===undefined||Number.isNaN(pct)) return "#e5e7eb";
-
-  if(pct>=25) return "#005a32";
-
-  if(pct>=10) return "#238b45";
-
-  if(pct>=2) return "#74c476";
-
-  if(pct>-2) return "#d1d5db";
-
-  if(pct>-10) return "#fec44f";
-
-  return "#d95f0e";
-
+  if(pct===null||pct===undefined||Number.isNaN(pct)) return MAP_COLORS.noDataLight;
+  if(pct>=25) return MAP_COLORS.turnout.strongPositive;
+  if(pct>=10) return MAP_COLORS.turnout.positive;
+  if(pct>=2) return MAP_COLORS.turnout.lightPositive;
+  if(pct>-2) return MAP_COLORS.turnout.neutral;
+  if(pct>-10) return MAP_COLORS.turnout.negative;
+  return MAP_COLORS.turnout.strongNegative;
 }
-
 
 
 // --- URL Hash State Sync ---
@@ -1298,7 +1293,7 @@ function updateStateViewColors(){
 
     const m=raw===null?null:Math.max(-100,Math.min(100,raw+npvShift));
 
-    return {type:"Feature",id:sf.id,geometry:sf.geometry,properties:{...sf.properties,stateFips:st,fillColor:m===null?"#d1d5db":getResultsColor(m,m>0?"D":m<0?"R":"T"),margin:m,rawMargin:raw}};
+    return {type:"Feature",id:sf.id,geometry:sf.geometry,properties:{...sf.properties,stateFips:st,fillColor:m===null?MAP_COLORS.noData:getResultsColor(m,m>0?"D":m<0?"R":"T"),margin:m,rawMargin:raw}};
 
   });
 
@@ -1388,7 +1383,7 @@ function updateMapForYear(year){
 
     p.winner=adjMargin!==null?(adjMargin>0?"D":adjMargin<0?"R":"T"):(result?result.winner:"NA");
 
-    p.fillColor=!result?"#d1d5db":getResultsColor(adjMargin,p.winner);
+    p.fillColor=!result?MAP_COLORS.noData:getResultsColor(adjMargin,p.winner);
 
     p.dem=result?result.dem:null;
 
@@ -1468,7 +1463,7 @@ function updateStateViewCompareColors(fromYear,toYear){
 
   const features=Object.values(statesByFips).map(sf=>{
 
-    const st=String(sf.id).padStart(2,"0"), t=totals[st]; let color="#e5e7eb", value=null;
+    const st=String(sf.id).padStart(2,"0"), t=totals[st]; let color=MAP_COLORS.noDataLight, value=null;
 
     if(t){
 
@@ -1491,7 +1486,7 @@ function updateStateViewCompareColors(fromYear,toYear){
 
 }
 
-function getShiftColor(s){if(Math.abs(s)<1)return "#d1d5db";if(s>=1&&s<3)return "#b3d4f0";if(s>=3&&s<6)return "#5b9bd5";if(s>=6)return "#145a96";if(s<=-1&&s>-3)return "#f2b8b5";if(s<=-3&&s>-6)return "#e47770";return "#a91e27";}
+function getShiftColor(s){if(Math.abs(s)<1)return MAP_COLORS.shift.neutral;if(s>=1&&s<3)return MAP_COLORS.shift.lightDem;if(s>=3&&s<6)return MAP_COLORS.shift.dem;if(s>=6)return MAP_COLORS.shift.strongDem;if(s<=-1&&s>-3)return MAP_COLORS.shift.lightRep;if(s<=-3&&s>-6)return MAP_COLORS.shift.rep;return MAP_COLORS.shift.strongRep;}
 
 
 
@@ -1596,7 +1591,7 @@ function updateMapForCompare(){
 
     if(!oldResult||!newResult){
 
-      p.fillColor="#e5e7eb";
+      p.fillColor=MAP_COLORS.noDataLight;
 
       return;
 
@@ -1675,7 +1670,7 @@ function updateMapForCompare(){
 
       if(!p.shiftAvailable){
 
-        p.fillColor="#d1d5db";
+        p.fillColor=MAP_COLORS.noData;
 
         return;
 
@@ -1685,7 +1680,7 @@ function updateMapForCompare(){
 
     }else if(mapMode==="turnout"){
 
-      p.fillColor=p.turnoutAvailable?getTurnoutColor(p.relativeTurnoutPct):"#e5e7eb";
+      p.fillColor=p.turnoutAvailable?getTurnoutColor(p.relativeTurnoutPct):MAP_COLORS.noDataLight;
 
     }
 
@@ -3114,7 +3109,7 @@ map.on("load",async()=>{
 
 
 
-    statesGeo.features.forEach(sf=>{sf.properties=sf.properties||{};sf.properties.stateFips=String(sf.id).padStart(2,"0");sf.properties.fillColor="#d1d5db";});
+    statesGeo.features.forEach(sf=>{sf.properties=sf.properties||{};sf.properties.stateFips=String(sf.id).padStart(2,"0");sf.properties.fillColor=MAP_COLORS.noData;});
 
     map.addSource("states-fill",{type:"geojson",data:statesGeo});
 
@@ -3144,7 +3139,7 @@ map.on("load",async()=>{
 
       filter:["==","mapFips",""],
 
-      paint:{"line-color":"#f59e0b","line-width":["interpolate",["linear"],["zoom"],3,0.18,6,0.30,9,0.45],"line-opacity":0.70}
+      paint:{"line-color":MAP_COLORS.streakHighlight,"line-width":["interpolate",["linear"],["zoom"],3,0.18,6,0.30,9,0.45],"line-opacity":0.70}
 
     });
 
@@ -3168,7 +3163,7 @@ map.on("load",async()=>{
 
       filter:["==","mapFips",""],
 
-      paint:{"line-color":"#000000","line-width":1.4}
+      paint:{"line-color":MAP_COLORS.selectedCountyBorder,"line-width":1.4}
 
     });
 
@@ -3186,7 +3181,7 @@ map.on("load",async()=>{
 
       paint:{
 
-        "line-color":"#101827",
+        "line-color":MAP_COLORS.stateBorder,
 
         "line-width":["interpolate",["linear"],["zoom"],2,1.6,5,2.8,8,4.0]
 
