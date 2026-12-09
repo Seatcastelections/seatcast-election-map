@@ -6,12 +6,12 @@ const years=[2000,2004,2008,2012,2016,2020,2024];
 // Colors use hex codes (examples: "#94a3b8" gray, "#000000" black).
 // Opacity ranges from 0 (invisible) to 1 (fully opaque).
 const COUNTY_BORDER_STYLE = {
-  // Full US map: subtle black county lines.
-  national: { color: "#000000", opacity: 0.28, width: [0.08, 0.12, 0.18] },
-  // State detail: crisp black lines, without excessive thickness.
-  selectedState: { color: "#000000", opacity: 1, width: [0.55, 0.8, 1.1] },
-  // Hover is only a faint cue; it must not visually overpower the county borders.
-  hover: { color: "#000000", opacity: 0.18, width: [0.22, 0.30, 0.40] }
+  // Full US map: extremely faint black county lines.
+  national: { color: "#000000", opacity: 0.08, width: [0.03, 0.045, 0.06] },
+  // Zoomed into a state: solid, clearly visible black county lines.
+  selectedState: { color: "#000000", opacity: 1, width: [0.9, 1.2, 1.5] },
+  // Keep hover nearly invisible so it does not change the apparent border weight.
+  hover: { color: "#000000", opacity: 0.05, width: [0.12, 0.16, 0.20] }
 };
 
 const NATIONAL_WINNER={2000:"R",2004:"R",2008:"D",2012:"D",2016:"R",2020:"D",2024:"R"};
