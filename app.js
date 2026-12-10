@@ -127,7 +127,11 @@ function showError(message){
 
 }
 
-window.addEventListener("error",event=>showError(event.message));
+window.addEventListener("error",event=>{
+  const source=event.filename?(" | File: "+event.filename):"";
+  const location=event.lineno?(" | Line: "+event.lineno+(event.colno?":"+event.colno:"")):"";
+  showError((event.message||"Unknown script error")+source+location);
+});
 
 window.addEventListener("unhandledrejection",event=>showError(String(event.reason)));
 
