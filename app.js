@@ -2163,7 +2163,7 @@ function runHeadToHeadComparison(){
 
 
 
-  const normalizeCountyQuery=q=>q.replace(/\s+county(?=,|$)/i,"").replace(/\s+/g," ").trim();
+  const normalizeCountyQuery=q=>String(q??"").replace(/\s+county(?=,|$)/i,"").replace(/\s+/g," ").trim();
 
   const findMatch=q=>{
 
